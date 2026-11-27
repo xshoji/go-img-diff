@@ -1,4 +1,7 @@
 version: 2
+release:
+  replace_existing_artifacts: true
+
 builds:
   - main: cmd/imgdiff/main.go
     binary: imgdiff
@@ -21,7 +24,7 @@ builds:
 # archives.replacements - Deprecation notices - GoReleaser https://goreleaser.com/deprecations/?h=replacements#archivesreplacements
 archives:
   - id: main
-    format: zip  # アーカイブ形式を明示的に指定
+    formats: [zip]
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_
       {{- if eq .Os "darwin" }}macOS
@@ -38,19 +41,22 @@ archives:
 # snapshots - Snapshots - GoReleaser https://goreleaser.com/customization/snapshots/?h=snapshot#snapshots
 # goreleaser build --snapshot --clean
 snapshot:
-  name_template: "{{ .Tag }}-next-{{.ShortCommit}}"
-  version_template: "{{ .Tag }}-next"
-brews:
+  version_template: "{{ .Tag }}-next-{{.ShortCommit}}"
+homebrew_casks:
   - name: imgdiff
     repository:
       owner: xshoji
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    directory: Formula
     homepage: https://github.com/xshoji/go-img-diff
     description: Detect and visualize differences between two images
-    install: |
-      bin.install "imgdiff"
+    custom_block: |
+      postflight_steps do
+        on_macos do
+          run "/usr/bin/xattr",
+              args: ["-dr", "com.apple.quarantine", "{{ "{{staged_path}}" }}/imgdiff"]
+        end
+      end
 changelog:
   sort: asc
   filters:

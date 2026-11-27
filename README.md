@@ -144,17 +144,20 @@ go test -tags="light_test_only" ./...
 
 ## Release
 
-The release flow for this repository is automated with GitHub Actions.
-Pushing Git tags triggers the release job.
+Pushing a version tag runs the `release` workflow: it tests, builds, publishes
+the GitHub release, and updates the Homebrew cask.
 
-```
+After the first release publishes `Casks/imgdiff.rb` to `xshoji/homebrew-tap`,
+[migrate the old formula](https://goreleaser.com/deprecations/#brews) in the tap.
+
+```bash
 # Release
-git tag v0.0.6 && git push --tags
+v=v0.1.1; git tag "${v}" && git push origin "refs/tags/${v}"
 
-
-# Delete tag
-v="v0.0.6"; git tag -d "${v}" && git push origin :"${v}"
-
-# Delete tag and recreate new tag and push
-v="v0.0.6"; git tag -d "${v}" && git push origin :"${v}"; git tag "${v}" -m "Release "; git push --tags
+# Move the tag to HEAD and re-run the release
+v=v0.1.1; git tag -f "${v}" && git push -f origin "refs/tags/${v}"
 ```
+
+Deleting a tag turns its release into a draft. Move the tag instead to keep the
+release and its existing notes while replacing its assets. Checksums change;
+fix an already published version with a new version instead.
